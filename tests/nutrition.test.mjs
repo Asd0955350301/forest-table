@@ -1,0 +1,9 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {DatabaseSync} from 'node:sqlite';
+import {readFileSync} from 'node:fs';
+import {foods,total,score,scale,validItems} from '../lib/nutrition.ts';
+test('portion scaling recalculates all nutrients without mutating source',()=>{const chicken=scale(foods[2],200);assert.equal(chicken.kcal,330);assert.equal(chicken.protein,62);assert.equal(foods[2].grams,100);assert.equal(total([chicken,foods[0]]).kcal,460)});
+test('low calories alone do not meet balanced-meal requirements',()=>{assert.equal(score([foods[5]]).eligible,false);assert.equal(score([]).eligible,false);assert.equal(score([foods[1],foods[2],foods[5]]).eligible,true)});
+test('reject negative, missing, invalid and non-finite nutrients',()=>{assert.equal(validItems([foods[0]]),true);assert.equal(validItems([{...foods[0],kcal:-1}]),false);assert.equal(validItems([{...foods[0],protein:Infinity}]),false);assert.equal(validItems([{...foods[0],group:'fake'}]),false);assert.equal(validItems([]),false);assert.equal(validItems([{...foods[0],fiber:null}]),true)});
+test('room slot allocation is capped at three and membership is unique',()=>{const db=new DatabaseSync(':memory:');db.exec(readFileSync(new URL('../drizzle/0000_optimal_the_renegades.sql',import.meta.url),'utf8').replaceAll('--> statement-breakpoint',''));const insert=db.prepare('INSERT INTO members(user,room,slot,joined) SELECT ?,?,slots.n,? FROM (SELECT 1 n UNION SELECT 2 UNION SELECT 3) slots WHERE NOT EXISTS(SELECT 1 FROM members WHERE room=? AND slot=slots.n) ORDER BY slots.n LIMIT 1');for(let i=0;i<3;i++)assert.equal(insert.run('u'+i,'room','now','room').changes,1);assert.equal(insert.run('u3','room','now','room').changes,0);assert.equal(db.prepare('SELECT COUNT(*) n FROM members WHERE room=?').get('room').n,3);assert.throws(()=>insert.run('u0','another','now','another'));db.close()});
