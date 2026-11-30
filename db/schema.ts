@@ -6,3 +6,4 @@ export const meals=sqliteTable('meals',{id:text('id').primaryKey(),user:text('us
 export const checkins=sqliteTable('checkins',{id:text('id').primaryKey(),user:text('user').notNull(),room:text('room').notNull(),date:text('date').notNull(),complete:integer('complete').notNull()});
 export const analysisUsage=sqliteTable('analysis_usage',{id:text('id').primaryKey(),count:integer('count').notNull()});
 export const analysisCache=sqliteTable('analysis_cache',{id:text('id').primaryKey(),value:text('value').notNull()});
+export const visitorSessions=sqliteTable('visitor_sessions',{token:text('token').primaryKey(),user:text('user').notNull(),expires:text('expires').notNull()});
