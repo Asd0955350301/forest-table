@@ -72,3 +72,17 @@ npm run build
 ## 素材
 
 `public/assets/forest.png` 與 `animals.png` 使用內建 ImageGen 產生，最終提示與生成方式見 `ASSETS.md`。皇冠與示範餐盤為程式繪製 SVG。
+
+## 2026-11-30 更新：免登入與房間代碼
+
+網站已公開，現在不需要 ChatGPT 帳號。首頁按「輸入房間代碼」，填暱稱、選動物及輸入 12 碼代碼即可加入。以下更新取代前文的強制登入及私人網站說明。
+
+首次載入呼叫 `/api/session` 建立 256 位元隨機訪客憑證，Cookie 為 HttpOnly、SameSite=Lax，HTTPS 加上 Secure。D1 僅儲存憑證 SHA-256 雜湊，期限 180 天。已登入的舊成員建立訪客身分時沿用原 ID，保留原房間；之後不需再次登入。清除 Cookie 或更換裝置會建立新身分，目前沒有跨裝置復原功能。
+
+本機需額外執行新遷移：
+
+```sh
+node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config dist/server/wrangler.json --persist-to .wrangler/state --file drizzle/0001_conscious_quasimodo.sql
+```
+
+啟動本機預覽後，以 `node tests/guest-api-local.mjs` 驗證免登入工作階段、Cookie、穩定身分、代碼加入、三人上限、資料隔離與房主權限。測試僅操作本機資料。
