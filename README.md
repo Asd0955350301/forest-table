@@ -86,3 +86,7 @@ node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1
 ```
 
 啟動本機預覽後，以 `node tests/guest-api-local.mjs` 驗證免登入工作階段、Cookie、穩定身分、代碼加入、三人上限、資料隔離與房主權限。測試僅操作本機資料。
+
+## Vercel 部署
+
+請將 Vercel 的 Root Directory 設為 `vercel`，Framework 選 Next.js。根目錄原本的 Cloudflare/Vinext 建置不會產生 `.next/routes-manifest.json`，不能直接作為 Vercel Next.js 專案部署。完整說明見 `vercel/README.md`。
